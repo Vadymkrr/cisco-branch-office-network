@@ -1,2 +1,26 @@
-# cisco-branch-office-network
-Fault-tolerant corporate branch network topology in Cisco Packet Tracer (HSRP, OSPF, EtherChannel, STP, VLANs, ACL, PAT)
+# Corporate Branch Office Network (Cisco Packet Tracer)
+
+Відмовостійка корпоративна мережа філії організації, спроєктована та налаштована в Cisco Packet Tracer. Головна мета проєкту — виключити єдині точки відмови (SPOF) на рівнях L2/L3 та забезпечити сегментацію і безпеку трафіку.
+
+![Network Topology](topology.png)
+
+## 🏗 Архітектура та обладнання
+* **Маршрутизація та вихід в інтернет:** 2× Cisco 2911 (`R1`, `R2`) + провайдер (`ISP`).
+* **Рівень розподілу (Distribution):** 2× Cisco 3560 (`DSW-1`, `DSW-2`).
+* **Рівень доступу (Access):** 2× Cisco 2960 (`ASW-1`, `ASW-2`).
+* **Серверний сегмент:** DHCP, DNS, Web Server та NAS/NVR.
+
+## 🌐 Мережеві сегменти (VLAN)
+
+| VLAN | Призначення | Підмережа | Віртуальний шлюз (HSRP) | Основний вузол |
+| **VLAN 10** | IT / Admin | 192.168.10.64/28 | 192.168.10.78 | DSW-1 / R1 |
+| **VLAN 20** | Sales / Office | 192.168.10.0/26 | 192.168.10.62 | DSW-1 / R1 |
+| **VLAN 30** | Servers | 192.168.10.80/28 | 192.168.10.94 | DSW-2 / R2 |
+| **VLAN 50** | Voice (IP-телефонія) | 192.168.10.128/28 | 192.168.10.142 | DSW-2 / R2 |
+| **VLAN 60** | Cameras (Відеонагляд) | 192.168.10.144/28 | 192.168.10.158 | DSW-2 / R2 |
+| **VLAN 99** | Management | 192.168.10.112/28 | 192.168.10.126 | DSW-1 / R1 |
+
+## ⚙️ Реалізовані технології
+**Відмовостійкість (High Availability):** HSRP v2 з балансуванням навантаження між R1 та R2, PVST+, агрегація каналів EtherChannel (PAgP).
+**Маршрутизація:** Router-on-a-Stick, динамічна маршрутизація OSPF (Area 0) з passive-interface default, централізований DHCP Relay (ip helper-address), PAT (NAT Overload).
+**Безпека:** сегментація доступу між відділами за допомогою Extended ACL, віддалене керування по SSHv2 (доступ дозволено лише з VLAN 10), захист портів доступу через Port Security.
